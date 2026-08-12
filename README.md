@@ -16,19 +16,31 @@ Mapeo de entidades del caso al modelo implementado:
 ## 1: Diagrama de comunicación
 
 ```
-┌─────────────────────────────────────────┐
-│                Localhost                │
-└─────────────────────────────────────────┘
-           ↓                    ↓
-    localhost:30081      localhost:30082
-           ↓                    ↓
-┌──────────▼─────────┐  ┌──────▼──────────┐
-│  user-service      │←─┤ product-service │
-│  Namespace         │  │ Namespace       │
-│  (1 pods)          │  │ (1 pods)        │
-└────────────────────┘  └─────────────────┘
-         ↓                       ↓
-    PostgreSQL             PostgreSQL
-    (port 5432)            (port 5433)
-    userdb                 productdb
+┌────────────────────────────────────────────────────────────────────┐
+│                              Localhost                              │
+└────────────────────────────────────────────────────────────────────┘
+             │                       │                       │
+     localhost:30081         localhost:30082         localhost:30083
+             │                       │                       │
+             ▼                       ▼                       ▼
+    ┌────────────────┐      ┌────────────────┐      ┌────────────────┐
+    │  user-service  │      │ product-service│      │  order-service │
+    │  namespace     │      │  namespace     │      │  namespace     │
+    │  (1 pod :8081) │      │  (1 pod :8082) │      │  (1 pod :8083) │
+    └────────┬───────┘      └────────┬───────┘      └────────┬───────┘
+             │                       │                       │
+             ▼                       ▼                       ▼
+    ┌────────────────┐      ┌────────────────┐      ┌────────────────┐
+    │   PostgreSQL   │      │   PostgreSQL   │      │   PostgreSQL   │
+    │  host:5434     │      │  host:5433     │      │  host:5435     │
+    │    userdb      │      │   productdb    │      │    orderdb     │
+    └────────────────┘      └────────────────┘      └────────────────┘
+```
+
+Llamadas REST entre servicios (síncronas, vía `RestTemplate`; omitidas arriba para no cruzar líneas):
+
+```
+product-service  ──GET /api/users/{id}────────►  user-service
+order-service    ──GET /api/users/{id}────────►  user-service
+order-service    ──GET /api/products/{id}─────►  product-service
 ```
