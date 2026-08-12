@@ -1,0 +1,83 @@
+# ============================================
+# APPLICATION CONFIGURATION (LOCAL / DEFAULT)
+# ============================================
+
+# ============================================
+# SERVER CONFIGURATION
+# ============================================
+server:
+  port: 8083
+
+spring:
+  application:
+    name: order-service
+
+  # ============================================
+  # DATASOURCE CONFIGURATION
+  # ============================================
+  datasource:
+    url: jdbc:postgresql://localhost:5435/orderdb
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+    # ============================================
+    # CONNECTION POOL
+    # ============================================
+    hikari:
+      maximum-pool-size: ${POOL_SIZE:10}
+      minimum-idle: 5
+      connection-timeout: 20000
+
+  # ============================================
+  # JPA CONFIGURATION
+  # ============================================
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          lob:
+            non_contextual_creation: true
+    hibernate:
+      ddl-auto: ${DDL_AUTO:validate}
+    show-sql: ${SHOW_SQL:true}
+
+# ============================================
+# ACTUATOR (Para health checks de Kubernetes)
+# ============================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  health:
+    livenessState:
+      enabled: true
+    readinessState:
+      enabled: true
+
+# ============================================
+# LOGGING
+# ============================================
+logging:
+  level:
+    com.tecsup.app.micro.order: ${LOG_LEVEL:DEBUG}
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:DEBUG}
+
+# ============================================
+# SERVICE URLs - Comunicación entre servicios
+# ============================================
+user:
+  service:
+    url: ${USER_SERVICE_URL:http://localhost:8081}
+
+product:
+  service:
+    url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
